@@ -146,7 +146,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 
 <section class="band sec" id="kits"><div class="wrap">
   <h2>FFA kits</h2>
-  <p class="lead">Buy a kit for 30 days (paid monthly), or earn coins in game (15 to 30 per kill) and unlock it for good with <b>/kit</b>. Cooldowns: Mace 2h, Spear Mace 1h 30m, Cart 1h. VIP waits 30% less, VIP+ has no cooldown. Everyone also gets a free netherite kit in the FFA every 30 minutes with <b>/kit</b>.</p>
+  <p class="lead">Buy a kit for 30 days (paid monthly), or earn coins in game (15 to 30 per kill) and unlock it for good with <b>/kit</b>. Cooldowns: Mace 2h, Spear Mace 1h 30m, Cart 1h. Kits you buy keep the normal cooldown. VIP and VIP+ pick 2 kits to keep: VIP waits 37% less on them, VIP+ has no cooldown. Mace, Spear Mace and Cart kits come with gold Combo Potions (Strength II, Speed II and Fire Resistance for 8 minutes). Everyone also gets a free netherite kit in the FFA every 30 minutes with <b>/kit</b>.</p>
   <div class="kits" id="kitGrid"></div>
 </div></section>
 
@@ -167,7 +167,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
   <div class="faq">
     <details open><summary>What do kits and VIP give me?</summary><p>Store kits unlock that FFA kit for you for 30 days; anyone can also unlock them for free with coins. VIP adds the perks listed on the VIP card. ELO and tiers only come from your fights.</p></details>
     <details><summary>How do I get my items?</summary><p>Type your exact Minecraft username at the top before checkout. Items arrive in game within a few minutes; rejoin if you are online.</p></details>
-    <details><summary>How do I get FFA kits?</summary><p>Buy them here, or earn coins by getting kills (15-30 each) and unlock them in game with /kit. VIP and VIP+ also get one kit for free, and everyone gets a free netherite kit every 30 minutes. Claim your kits with /kit in the FFA. Kits can't be claimed in the SMP.</p></details>
+    <details><summary>How do I get FFA kits?</summary><p>Buy them here, or earn coins by getting kills (15-30 each) and unlock them in game with /kit. VIP and VIP+ also pick 2 kits for free (Mace, Spear Mace or Cart), and everyone gets a free netherite kit every 30 minutes. Claim your kits with /kit in the FFA. Kits can't be claimed in the SMP.</p></details>
     <details><summary>How long do purchases last?</summary><p>Everything in the store is monthly: ranks, kits, tags and bundles last 30 days. Buy again each month to keep them. Kits unlocked with coins in game are yours to keep.</p></details>
     <details><summary>I need help with a purchase</summary><p>Join our <a href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener">Discord</a> and open a ticket with your username and order details.</p></details>
   </div>
@@ -193,8 +193,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 <script>
 {
 const RANKS=[
- {id:'vip',name:'VIP',color:'#c9930a',price:4.99,per:'/ month',best:false,perks:['Gold VIP tag in chat, tab and above your head','/fly in the lobby','30% shorter kit cooldowns','Pick one kit for free: SMP, Cart or Spear Mace']},
- {id:'vipplus',name:'VIP+',color:'#1e88e5',price:9.99,per:'/ month',best:true,perks:['Everything VIP has, with a blue VIP+ tag','No kit cooldowns at all','Pick one kit for free: SMP, Cart, Spear Mace or Mace','Elytra in Crystal PvP and a potion shulker in Spear Mace','/cannon: pick any orbital cannon (orbital, nuke, stab, wither, wolf, arrows), 2 strikes every 4 hours']}
+ {id:'vip',name:'VIP',color:'#c9930a',price:4.99,per:'/ month',best:false,perks:['Gold VIP tag in chat, tab and above your head','/fly in the lobby','Pick 2 kits to keep: Mace, Spear Mace or Cart','37% shorter cooldown on your 2 picked kits']},
+ {id:'vipplus',name:'VIP+',color:'#1e88e5',price:9.99,per:'/ month',best:true,perks:['Everything VIP has, with a blue VIP+ tag','Pick 2 kits to keep: Mace, Spear Mace or Cart','No cooldown on your 2 picked kits','Elytra in Crystal PvP and a potion shulker in Spear Mace','/cannon: pick any orbital cannon (orbital, nuke, stab, wither, wolf, arrows), 2 strikes every 4 hours']}
 ];
 const COS=[
  {id:'tag-pack',name:'Tag pack',price:3.99,per:'/ month',desc:'10 tags to show next to your name, like "Cart God" or "Crystal King".'}
@@ -202,7 +202,7 @@ const COS=[
 const BUN=[
  {id:'b-vip',name:'VIP bundle',price:9.99,per:'/ month',desc:'VIP and the tag pack, every month.'}
 ];
-const KITS=[['k-spear','Spear Kit',3400,3.49,'Spear and mace combo'],['k-cart','Cart PvP Kit',2500,2.99,'TNT minecarts, rails and crossbow'],['k-mace','Mace PvP Kit',3600,3.49,'Mace, wind charges and elytra']].map(k=>({id:k[0],name:k[1],coins:k[2],price:k[3],desc:k[4]}));
+const KITS=[['k-spear','Spear Kit',3400,3.49,'Spear and mace combo, with Combo Potions'],['k-cart','Cart PvP Kit',2500,2.99,'TNT minecarts, rails and crossbow, with Combo Potions'],['k-mace','Mace PvP Kit',3600,3.49,'Mace, wind charges and elytra, with Combo Potions']].map(k=>({id:k[0],name:k[1],coins:k[2],price:k[3],desc:k[4]}));
 const ALL={};[...RANKS,...COS,...BUN,...KITS].forEach(x=>ALL[x.id]=x);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+n.toFixed(2);
