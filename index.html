@@ -202,7 +202,7 @@ const COS=[
 const BUN=[
  {id:'b-vip',name:'VIP bundle',price:9.99,desc:'1 month VIP and the tag pack.'}
 ];
-const KITS=[['k-spear','Spear Kit',4280,4.29,'Spear and mace combo'],['k-cart','Cart PvP Kit',3120,3.49,'TNT minecarts, rails and crossbow'],['k-mace','Mace PvP Kit',4530,4.49,'Mace, wind charges and elytra']].map(k=>({id:k[0],name:k[1],coins:k[2],price:k[3],desc:k[4]}));
+const KITS=[['k-spear','Spear Kit',3400,3.49,'Spear and mace combo'],['k-cart','Cart PvP Kit',2500,2.99,'TNT minecarts, rails and crossbow'],['k-mace','Mace PvP Kit',3600,3.49,'Mace, wind charges and elytra']].map(k=>({id:k[0],name:k[1],coins:k[2],price:k[3],desc:k[4]}));
 const ALL={};[...RANKS,...COS,...BUN,...KITS].forEach(x=>ALL[x.id]=x);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+n.toFixed(2);
