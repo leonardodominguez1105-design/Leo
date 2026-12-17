@@ -201,6 +201,265 @@ const COS=[
 const BUN=[
  {id:'b-vip',name:'VIP bundle',price:9.99,desc:'1 month VIP and the tag pack.'}
 ];
+const KITS=[['k-spear','Spear Kit',4280,4.29,'Spear and mace combo'],['k-cart','Cart PvP Kit',3120,3.49,'TNT minecarts, rails and crossbow'],['k-mace','Mace PvP Kit',4530,4.49,'Mace, wind charges and elytra']].map(k=>({id:k[0],name:k[1],coins:k[2],price:k[3],desc:k[4]}));
+const ALL={};[...RANKS,...COS,...BUN,...KITS].forEach(x=>ALL[x.id]=x);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toFixed(2);
+let cart=[];let user='';
+try{cart=JSON.parse(localStorage.getItem('obs-cart')||'[]').filter(id=>ALL[id]);user=localStorage.getItem('obs-user')||''}catch(e){}
+const save=()=>{try{localStorage.setItem('obs-cart',JSON.stringify(cart));localStorage.setItem('obs-user',user)}catch(e){}};
+const $=id=>document.getElementById(id);
+$('rankGrid').innerHTML=RANKS.map(r=>`<div class="card${r.best?' best':''}">
+ ${r.best?'<span class="badge">Monthly</span>':''}
+ <span class="tag" style="background:${r.color}">${esc(r.name)}</span>
+ <div class="price">${money(r.price)} <small>${r.per}</small></div>
+ <ul>${r.perks.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+ <button class="btn" data-add="${r.id}">Add to cart</button></div>`).join('');
+const simple=x=>`<div class="card"><h3>${esc(x.name)}</h3><p style="margin:0;color:var(--dim)">${esc(x.desc)}</p>
+ <div class="price">${money(x.price)}</div><button class="btn" data-add="${x.id}">Add to cart</button></div>`;
+$('kitGrid').innerHTML=KITS.map(k=>`<div class="kit"><b>${esc(k.name)}</b><small>${esc(k.desc)}</small><div class="price">${money(k.price)}</div><button class="btn" data-add="${k.id}">Buy ${esc(k.name)}</button><small>or ${k.coins.toLocaleString('en-US')} coins in game</small></div>`).join('');
+$('cosGrid').innerHTML=COS.map(simple).join('');
+$('bunGrid').innerHTML=BUN.map(simple).join('');
+function face(){
+ const f=$('face');
+ f.textContent='';f.style.background='#2a1a3a';
+ if(!user){return}
+ f.style.background='linear-gradient(135deg,#a64dff,#ff5fc1)';
+ f.style.display='grid';f.style.placeItems='center';f.style.fontWeight='800';f.style.color='#160a1d';
+ f.textContent=user[0].toUpperCase();
+}
+function render(){
+ $('count').textContent=cart.length;
+ $('items').innerHTML=cart.length?cart.map((id,i)=>`<div class="row" style="margin-bottom:8px"><span>${esc(ALL[id].name)}</span><b>${money(ALL[id].price)}</b><button data-rm="${i}" aria-label="Remove">✕</button></div>`).join(''):'<p class="nopay">Your cart is empty.</p>';
+ $('total').textContent=money(cart.reduce((s,id)=>s+ALL[id].price,0));
+ $('forUser').textContent=user?('Items will go to: '+user):'Type your Minecraft username at the top first.';
+}
+$('mcname').value=user;face();render();
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-add]');
+ if(a){cart.push(a.dataset.add);save();render();const t=a.textContent;a.textContent='Added ✓';setTimeout(()=>a.textContent=t,1200)}
+ const r=e.target.closest('[data-rm]');
+ if(r){cart.splice(+r.dataset.rm,1);save();render()}
+});
+$('userForm').addEventListener('submit',e=>{e.preventDefault();const v=$('mcname').value.trim();if(!/^[A-Za-z0-9_.]{3,16}$/.test(v)){$('mcname').setCustomValidity('3-16 letters, numbers or _');$('mcname').reportValidity();return}$('mcname').setCustomValidity('');user=v;save();face();render()});
+$('mcname').addEventListener('input',()=>$('mcname').setCustomValidity(''));
+const open=()=>{$('drawer').classList.add('on');$('closeCart').focus()};
+const close=()=>$('drawer').classList.remove('on');
+$('openCart').addEventListener('click',open);$('closeCart').addEventListener('click',close);$('shade').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('checkout').addEventListener('click',()=>{
+ if(!cart.length){$('msg').textContent='Add something to your cart first.';return}
+ if(!user){$('msg').textContent='Type your Minecraft username at the top first.';close();$('mcname').focus();return}
+ $('msg').textContent='Payments are not connected yet, so nothing was charged. Checkout opens soon!';
+});
+$('copyIp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ipText').textContent);$('copied').textContent='Copied!'}catch(e){$('copied').textContent='Select the IP and copy it'}});
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBSIDIAN PvP Store</title>
+<meta name="description" content="Official store of the OBSIDIAN PvP Minecraft server: VIP rank, FFA kits, tags and bundles. Join at obsidianpvp.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0710;--bg2:#140c1d;--card:#1b1126;--line:#2e1f3f;--ink:#f3ecfb;--dim:#b7a7c9;--pur:#a64dff;--pink:#ff5fc1;--gold:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--pur);color:#fff;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.dc{background:#5865F2}
+.btn.dc:hover{background:#4752c4}
+.btn.dc svg{width:22px;height:22px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,7,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px Poppins,sans-serif;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.links a{padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--dim);font-weight:500}
+.links a:hover{color:var(--ink);background:var(--card)}
+.cartbtn{position:relative}
+.cartbtn b{position:absolute;top:-6px;right:-6px;background:var(--pink);color:#160a1d;font-size:13px;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;padding:0 6px}
+.hero{background:radial-gradient(120% 90% at 75% 40%,#3a1460 0,#1a0b29 45%,var(--bg) 75%);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;min-height:min(78vh,640px)}
+.hero h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+.hero p{color:var(--dim);font-size:18px;max-width:52ch;margin:16px 0 24px}
+.ip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.ip code{font:600 17px Inter,sans-serif;background:var(--card);border:1px solid var(--line);padding:11px 14px;border-radius:12px;color:#fff}
+.user{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;max-width:480px}
+.user .face{width:44px;height:44px;border-radius:8px;background:#2a1a3a}
+.user input{flex:1;min-width:150px;height:44px;border-radius:10px;border:1px solid var(--line);background:#0f0916;color:var(--ink);font-size:16px;padding:0 12px}
+.user label{width:100%;font-size:14px;color:var(--dim)}
+.art{position:relative;aspect-ratio:1;max-height:560px;justify-self:center;width:100%}
+.art svg{width:100%;height:100%}
+.nopay{font-size:13px;color:var(--dim);margin-top:12px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr;min-height:0}.art{max-width:340px;order:-1}}
+.sec h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+.sec .lead{color:var(--dim);margin:10px 0 28px;max-width:64ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.card h3{font-size:24px;font-weight:800}
+.tag{font:700 15px Poppins,sans-serif;padding:6px 12px;border-radius:8px;align-self:flex-start;color:#fff}
+.price{font:800 32px Poppins,sans-serif}
+.price small{font:500 15px Inter,sans-serif;color:var(--dim)}
+.card ul{margin:0;padding-left:20px;color:var(--dim)}
+.card li{margin:4px 0}
+.card .btn{margin-top:auto}
+.card.best{border-color:var(--pur);box-shadow:0 0 0 1px var(--pur),0 20px 60px -30px #a64dff}
+.badge{font-size:13px;font-weight:600;color:var(--gold)}
+.sample{font-size:13px;color:var(--dim);margin-top:18px}
+.kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.kit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.kit b{font:800 20px Poppins,sans-serif}
+.kit small{color:var(--dim);font-size:14px}
+.dcband{background:linear-gradient(120deg,#2b2f8f 0,#3a1460 60%,#1a0b29 100%)}
+.dcband .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.dcband h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+.dcband p{color:#d9d3ff;margin:10px 0 0;max-width:56ch}
+.dcband .btn{min-height:52px;font-size:18px;padding:0 26px}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+summary{font-weight:600;cursor:pointer;min-height:28px}
+details p{color:var(--dim);margin:10px 0 0}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.drawer{position:fixed;inset:0;z-index:20;display:none}
+.drawer.on{display:block}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.panel{position:absolute;top:0;right:0;height:100%;width:min(420px,100%);background:var(--bg2);border-left:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.panel h2{font-size:28px}
+.row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.row span{flex:1}
+.row button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.total{display:flex;justify-content:space-between;font:800 22px Poppins,sans-serif;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.msg{font-size:14px;color:var(--gold);min-height:20px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 33 13v14L20 38 7 27V13z" fill="#2a1240" stroke="#e7c8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 2v15m0 0L7 13m13 4 13-4M20 17v21" stroke="#c48bff" stroke-width="1.6" fill="none"/></svg>OBSIDIAN</a>
+  <div class="links"><a href="#ranks">VIP</a><a href="#kits">Kits</a><a href="#cosmetics">Cosmetics</a><a href="#bundles">Bundles</a><a href="#discord">Support</a><a href="#faq">FAQ</a></div>
+  <a class="btn dc" href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Discord</a>
+  <button class="btn cartbtn" id="openCart" aria-label="Open cart">Cart <b id="count">0</b></button>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>OBSIDIAN PvP Store</h1>
+    <p>The VIP rank, FFA kits and tags for the server. Buy a kit here to unlock it right away, or earn it in game with coins.</p>
+    <div class="ip"><code id="ipText">obsidianpvp.net</code><button class="btn ghost" id="copyIp">Copy IP</button><a class="btn dc" href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener">Join Discord</a><span id="copied" class="nopay" aria-live="polite"></span></div>
+    <form class="user" id="userForm">
+      <label for="mcname">Your Minecraft username (your items go to this player)</label>
+      <div class="face" id="face" aria-hidden="true"></div>
+      <input id="mcname" maxlength="16" autocomplete="off" placeholder="e.g. coffinites" spellcheck="false">
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 500 500">
+      <defs>
+        <radialGradient id="g1" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#b05cff" stop-opacity=".75"/><stop offset="1" stop-color="#6a1fb8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a2a8c"/><stop offset="1" stop-color="#2b1045"/></linearGradient>
+        <linearGradient id="f2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a45d6"/><stop offset="1" stop-color="#3d1764"/></linearGradient>
+      </defs>
+      <circle cx="250" cy="230" r="230" fill="url(#g1)"/>
+      <ellipse cx="250" cy="470" rx="150" ry="16" fill="#000" opacity=".45"/>
+      <g stroke="#f0d9ff" stroke-width="5" stroke-linejoin="round">
+        <path d="M250 30 360 140 250 180z" fill="url(#f2)"/>
+        <path d="M250 30 140 140 250 180z" fill="#2a1043"/>
+        <path d="M140 140 250 180 250 330 140 300z" fill="#170a26"/>
+        <path d="M360 140 250 180 250 330 360 300z" fill="url(#f1)"/>
+        <path d="M140 300 250 330 250 450z" fill="#0d0617"/>
+        <path d="M360 300 250 330 250 450z" fill="#2a1043"/>
+      </g>
+      <path d="M262 58 330 132 280 140z" fill="#fff" opacity=".28"/>
+      <g fill="#e6c8ff"><circle cx="70" cy="90" r="3"/><circle cx="440" cy="70" r="4"/><circle cx="420" cy="330" r="3"/><circle cx="90" cy="360" r="4"/><circle cx="460" cy="200" r="2.5"/><circle cx="40" cy="230" r="2.5"/></g>
+    </svg>
+  </div>
+</div></header>
+
+<section class="band sec" id="ranks" style="background:var(--bg2)"><div class="wrap">
+  <h2>VIP rank</h2>
+  <p class="lead">One monthly rank: a prefix in chat, tab and above your head, lobby perks and extra kit items listed below.</p>
+  <div class="grid" id="rankGrid"></div>
+  <p class="sample">Prices are examples until payments are connected.</p>
+</div></section>
+
+<section class="band sec" id="cosmetics"><div class="wrap">
+  <h2>Cosmetics</h2>
+  <p class="lead">Tags show next to your name.</p>
+  <div class="grid" id="cosGrid"></div>
+</div></section>
+
+<section class="band sec" id="kits"><div class="wrap">
+  <h2>FFA kits</h2>
+  <p class="lead">Buy a kit to unlock it for good, or earn coins in game (15 to 30 per kill) and unlock it with <b>/kit</b>. VIPs get Cart or Spear Mace for free. Each kit can be claimed every 30 minutes in the FFA.</p>
+  <div class="kits" id="kitGrid"></div>
+</div></section>
+
+<section class="band sec" id="bundles" style="background:var(--bg2)"><div class="wrap">
+  <h2>Bundles</h2>
+  <p class="lead">Rank and cosmetics together, cheaper than buying them one by one.</p>
+  <div class="grid" id="bunGrid"></div>
+</div></section>
+
+<section class="band dcband" id="discord"><div class="wrap">
+  <div><h2>Support &amp; Discord</h2><p>Need help with a purchase or anything else? Join the Discord and open a ticket there with your username and order details. You also get announcements, events, giveaways and duel partners.</p></div>
+  <a class="btn dc" href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener">Join Discord</a>
+</div></section>
+
+<section class="band sec" id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <p class="lead">Short answers before you buy.</p>
+  <div class="faq">
+    <details open><summary>What do kits and VIP give me?</summary><p>Kits unlock that FFA kit for you; anyone can also unlock them for free with coins. VIP adds the perks listed on the VIP card. ELO and tiers only come from your fights.</p></details>
+    <details><summary>How do I get my items?</summary><p>Type your exact Minecraft username at the top before checkout. Items arrive in game within a few minutes; rejoin if you are online.</p></details>
+    <details><summary>How do I get FFA kits?</summary><p>Buy them here, or earn coins by getting kills (15-30 each) and unlock them in game with /kit. VIPs also get Cart or Spear Mace for free. Claim your kits with /kit in the FFA, every 30 minutes.</p></details>
+    <details><summary>How long do ranks last?</summary><p>Ranks are monthly and renew until you cancel. Cosmetics are yours to keep.</p></details>
+    <details><summary>I need help with a purchase</summary><p>Join our <a href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener">Discord</a> and open a ticket with your username and order details.</p></details>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span><b style="color:var(--ink)">OBSIDIAN PvP</b> · obsidianpvp.net · <a href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener">Discord</a></span>
+  <span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+</div></footer>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Cart">
+  <div class="shade" id="shade"></div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Your cart</h2><button class="btn ghost" id="closeCart">Close</button></div>
+    <div id="forUser" class="nopay"></div>
+    <div id="items"></div>
+    <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+    <button class="btn" id="checkout">Checkout</button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+{
+const RANKS=[
+ {id:'vip',name:'VIP',color:'#a64dff',price:4.99,per:'/ month',best:true,perks:['Gold VIP tag in chat, tab and above your head','/fly in the lobby','Pick Cart or Spear Mace FFA kit for free','Elytra in Crystal PvP and a potion shulker in Spear Mace']}
+];
+const COS=[
+ {id:'tag-pack',name:'Tag pack',price:3.99,desc:'10 tags to show next to your name, like "Cart God" or "Crystal King".'}
+];
+const BUN=[
+ {id:'b-vip',name:'VIP bundle',price:9.99,desc:'1 month VIP and the tag pack.'}
+];
 const KITS=[['k-spear','Spear Kit',4280,4.29,'Spear and mace combo'],['k-sword','Sword PvP Kit',1870,2.49,'Diamond sword fighting'],['k-cart','Cart PvP Kit',3120,3.49,'TNT minecarts, rails and crossbow'],['k-mace','Mace PvP Kit',4530,4.49,'Mace, wind charges and elytra']].map(k=>({id:k[0],name:k[1],coins:k[2],price:k[3],desc:k[4]}));
 const ALL={};[...RANKS,...COS,...BUN,...KITS].forEach(x=>ALL[x.id]=x);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
