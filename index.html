@@ -99,7 +99,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 <header class="hero band" id="top"><div class="wrap">
   <div>
     <h1>OBSIDIAN PvP Store</h1>
-    <p>The VIP rank, FFA kits and tags for the server. Buy a kit here to unlock it right away, or earn it in game with coins.</p>
+    <p>VIP and VIP+ ranks, FFA kits and tags for the server. Buy a kit here to unlock it right away, or earn it in game with coins.</p>
     <div class="ip"><code id="ipText">obsidianpvp.net</code><button class="btn ghost" id="copyIp">Copy IP</button><a class="btn dc" href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener">Join Discord</a><span id="copied" class="nopay" aria-live="polite"></span></div>
     <form class="user" id="userForm">
       <label for="mcname">Your Minecraft username (your items go to this player)</label>
@@ -132,8 +132,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 </div></header>
 
 <section class="band sec" id="ranks" style="background:var(--bg2)"><div class="wrap">
-  <h2>VIP rank</h2>
-  <p class="lead">One monthly rank: a prefix in chat, tab and above your head, lobby perks and extra kit items listed below.</p>
+  <h2>Ranks</h2>
+  <p class="lead">Monthly ranks: a tag in chat, tab and above your head, shorter (or no) kit cooldowns and a free kit.</p>
   <div class="grid" id="rankGrid"></div>
   <p class="sample">Prices are examples until payments are connected.</p>
 </div></section>
@@ -146,7 +146,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 
 <section class="band sec" id="kits"><div class="wrap">
   <h2>FFA kits</h2>
-  <p class="lead">Buy a kit to unlock it for good, or earn coins in game (15 to 30 per kill) and unlock it with <b>/kit</b>. VIPs get Cart or Spear Mace for free. Each kit can be claimed every 30 minutes in the FFA.</p>
+  <p class="lead">Buy a kit to unlock it for good, or earn coins in game (15 to 30 per kill) and unlock it with <b>/kit</b>. Cooldowns: Mace 2h, Spear Mace 1h 30m, Cart 1h. VIP waits 30% less, VIP+ has no cooldown.</p>
   <div class="kits" id="kitGrid"></div>
 </div></section>
 
@@ -167,7 +167,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
   <div class="faq">
     <details open><summary>What do kits and VIP give me?</summary><p>Kits unlock that FFA kit for you; anyone can also unlock them for free with coins. VIP adds the perks listed on the VIP card. ELO and tiers only come from your fights.</p></details>
     <details><summary>How do I get my items?</summary><p>Type your exact Minecraft username at the top before checkout. Items arrive in game within a few minutes; rejoin if you are online.</p></details>
-    <details><summary>How do I get FFA kits?</summary><p>Buy them here, or earn coins by getting kills (15-30 each) and unlock them in game with /kit. VIPs also get Cart or Spear Mace for free. Claim your kits with /kit in the FFA, every 30 minutes.</p></details>
+    <details><summary>How do I get FFA kits?</summary><p>Buy them here, or earn coins by getting kills (15-30 each) and unlock them in game with /kit. VIP and VIP+ also get one kit for free. Claim your kits with /kit in the FFA.</p></details>
     <details><summary>How long do ranks last?</summary><p>Ranks are monthly and renew until you cancel. Cosmetics are yours to keep.</p></details>
     <details><summary>I need help with a purchase</summary><p>Join our <a href="https://discord.gg/AWsPwuQYY2" target="_blank" rel="noopener">Discord</a> and open a ticket with your username and order details.</p></details>
   </div>
@@ -193,7 +193,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 <script>
 {
 const RANKS=[
- {id:'vip',name:'VIP',color:'#a64dff',price:4.99,per:'/ month',best:true,perks:['Gold VIP tag in chat, tab and above your head','/fly in the lobby','Pick Cart or Spear Mace FFA kit for free','Elytra in Crystal PvP and a potion shulker in Spear Mace']}
+ {id:'vip',name:'VIP',color:'#c9930a',price:4.99,per:'/ month',best:false,perks:['Gold VIP tag in chat, tab and above your head','/fly in the lobby','30% shorter kit cooldowns','Pick one kit for free: SMP, Cart or Spear Mace']},
+ {id:'vipplus',name:'VIP+',color:'#1e88e5',price:9.99,per:'/ month',best:true,perks:['Everything VIP has, with a blue VIP+ tag','No kit cooldowns at all','Pick one kit for free: SMP, Cart, Spear Mace or Mace','Elytra in Crystal PvP and a potion shulker in Spear Mace']}
 ];
 const COS=[
  {id:'tag-pack',name:'Tag pack',price:3.99,desc:'10 tags to show next to your name, like "Cart God" or "Crystal King".'}
